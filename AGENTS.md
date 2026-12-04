@@ -126,6 +126,7 @@ npm run test:integration   # real PostgreSQL
 npm run test:coverage
 npm run build              # tsc
 npm run migrate up         # node-pg-migrate
+npm run seed -- <email>    # demo patients for that user (local only)
 docker compose up -d       # local PostgreSQL
 ```
 
