@@ -45,19 +45,22 @@ export async function findById(id: string): Promise<Session | undefined> {
   return row ? toSession(row) : undefined;
 }
 
-// Replaces the refresh token: the old one stops working from now on.
+// Replaces the refresh token, but only if it is still the one the caller
+// checked: if two requests refresh with the same token at once, only one wins.
 export async function rotate(
   id: string,
-  refreshTokenHash: string,
+  currentHash: string,
+  newHash: string,
   expiresAt: Date,
-): Promise<void> {
-  await pool.query(
+): Promise<boolean> {
+  const result = await pool.query(
     `UPDATE sessions
-     SET refresh_token_hash = $2, expires_at = $3,
+     SET refresh_token_hash = $3, expires_at = $4,
          last_used_at = now(), updated_at = now()
-     WHERE id = $1`,
-    [id, refreshTokenHash, expiresAt],
+     WHERE id = $1 AND refresh_token_hash = $2 AND revoked_at IS NULL`,
+    [id, currentHash, newHash, expiresAt],
   );
+  return result.rowCount === 1;
 }
 
 export async function revoke(id: string): Promise<void> {

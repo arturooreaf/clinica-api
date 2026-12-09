@@ -38,9 +38,15 @@ describe("session repository", () => {
     const session = await sessions.create(user.id, hashOf("a"), new Date());
     const newExpiry = aWeekFromNow();
 
-    await sessions.rotate(session.id, hashOf("b"), newExpiry);
+    const rotated = await sessions.rotate(
+      session.id,
+      hashOf("a"),
+      hashOf("b"),
+      newExpiry,
+    );
 
     const found = await sessions.findById(session.id);
+    expect(rotated).toBe(true);
     expect(found?.refreshTokenHash).toBe(hashOf("b"));
     expect(found?.expiresAt).toEqual(newExpiry);
     const row = await pool.query(
@@ -48,6 +54,39 @@ describe("session repository", () => {
       [session.id],
     );
     expect(row.rows[0].last_used_at).not.toBeNull();
+  });
+
+  it("does not rotate when the hash already changed (two refreshes at once)", async () => {
+    const user = await insertUser();
+    const session = await sessions.create(user.id, hashOf("a"), aWeekFromNow());
+    await sessions.rotate(session.id, hashOf("a"), hashOf("b"), aWeekFromNow());
+
+    const rotatedAgain = await sessions.rotate(
+      session.id,
+      hashOf("a"),
+      hashOf("c"),
+      aWeekFromNow(),
+    );
+
+    expect(rotatedAgain).toBe(false);
+    expect((await sessions.findById(session.id))?.refreshTokenHash).toBe(
+      hashOf("b"),
+    );
+  });
+
+  it("does not rotate a revoked session", async () => {
+    const user = await insertUser();
+    const session = await sessions.create(user.id, hashOf("a"), aWeekFromNow());
+    await sessions.revoke(session.id);
+
+    const rotated = await sessions.rotate(
+      session.id,
+      hashOf("a"),
+      hashOf("b"),
+      aWeekFromNow(),
+    );
+
+    expect(rotated).toBe(false);
   });
 
   it("revokes a session once and keeps the first revocation time", async () => {

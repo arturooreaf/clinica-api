@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 
 // A refresh token is "<sessionId>.<secret>". The session id says which row to
 // look at; the secret proves the token is the latest one of that session.
@@ -11,6 +11,19 @@ export function generateRefreshSecret(): string {
 
 export function hashRefreshSecret(secret: string): string {
   return createHash("sha256").update(secret).digest("hex");
+}
+
+// timingSafeEqual takes the same time whether the first or the last character
+// differs, so the response time gives no clue about the stored hash.
+export function refreshSecretMatches(
+  secret: string,
+  storedHash: string,
+): boolean {
+  const presented = Buffer.from(hashRefreshSecret(secret), "hex");
+  const stored = Buffer.from(storedHash, "hex");
+  return (
+    presented.length === stored.length && timingSafeEqual(presented, stored)
+  );
 }
 
 export function buildRefreshToken(sessionId: string, secret: string): string {
