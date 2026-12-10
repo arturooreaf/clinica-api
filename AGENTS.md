@@ -83,7 +83,6 @@ How the code is today: [`docs/architecture.md`](docs/architecture.md).
 - `docs/README.md` is the index. Keep it updated when adding a document
 - When a change touches endpoints, the schema, auth or environment variables, update `docs/architecture.md`, `docs/openapi.yaml` and `docs/reference/` **in the same PR**
 - Decisions go in short ADRs in `docs/adr/NNNN-title.md`: Context · Decision · Alternatives · Consequences
-- `docs/continuar-aqui.md` is personal and gitignored: never reference it from published docs
 
 ## Commands
 
