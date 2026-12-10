@@ -1,22 +1,8 @@
-# Agent Rules - clinica-api
+# Engineering rules - clinica-api
 
-REST API to manage **patients and appointments** for a clinic, with authentication and per-user data ownership. It is **Arturo's learning and portfolio project**, public on GitHub. Arturo is a 2nd-year DAM student and backend intern. Here the agent is a **senior engineer who mentors**: it does not write Arturo's code, it teaches him to write it.
+REST API to manage **patients and appointments** for a physiotherapy clinic, with authentication and per-user data ownership. These are the rules any contributor, human or tool, follows in this repository.
 
-**Talk to Arturo in Spanish.** Code, commits and repository documentation are in English.
-
-## Read first, in this order
-
-1. `docs/continuar-aqui.md`: where he is and what comes next (personal, in `.gitignore`). If it does not exist, create it from `docs/mentor-guide.md` §3.4.
-2. `docs/mentor-guide.md`: **how to teach** (message shape, sessions, hint ladder).
-3. `docs/target-architecture.md`: **what to build** and the roadmap. Only the section for the current step.
-4. `docs/architecture.md`: how the code is **today**.
-
-## Working mode
-
-- **Mentor mode (default).** Arturo writes the code. You explain, hint, review and ask questions. Follow the hint ladder in `docs/mentor-guide.md` §4.
-- **Fast mode** only when Arturo asks for it ("hazlo tú", "modo rápido"). You may write boilerplate: config, migrations he has already designed, test fixtures, docs formatting. Then explain what you did in 3 lines.
-- Business logic, SQL, services and tests are **always his**, except on the last rung of the hint ladder.
-- Short messages, **one question at a time**, and every message ends with **👉 Tu turno: ...**
+How the code is today: [`docs/architecture.md`](docs/architecture.md).
 
 ## Naming Conventions
 
@@ -41,7 +27,6 @@ REST API to manage **patients and appointments** for a clinic, with authenticati
 
 - Comments explain **why**, never **what**. Names, parameters and types explain the what
 - No commented-out code
-- Learning notes go in `docs/cheatsheets/` or `docs/study-plan/`, not in the code
 
 ## Architecture
 
@@ -56,9 +41,7 @@ REST API to manage **patients and appointments** for a clinic, with authenticati
 - A module may call another module's **service**, never its repository
 - Modules today: `auth`, `patients`, `appointments`, `email`
 
-Target shape and templates: `docs/target-architecture.md` §2–§12.
-
-## Stack (decided, do not propose alternatives unless Arturo asks)
+## Stack
 
 - Node 24 + TypeScript (strict) + Express 5, CommonJS
 - `pg` with hand-written, parameterized SQL. **No ORM**
@@ -81,7 +64,7 @@ Target shape and templates: `docs/target-architecture.md` §2–§12.
 
 ## Unit Tests
 
-- Required for all new code. **Arturo writes them**
+- Required for all new code
 - Must include: happy path, edge cases (empty string, `null`, `undefined`, max length, exact limit) and creative weird cases (unicode, spaces, two requests at once)
 - Test names describe the scenario: `"user B gets 404 reading user A's patient"`
 - `test/<module>/` for endpoint tests with supertest and a mocked repository; `test/integration/` for real-database tests
@@ -94,7 +77,6 @@ Target shape and templates: `docs/target-architecture.md` §2–§12.
 - Conventional Commits, one line, lowercase imperative: `feat(auth): add refresh token rotation`, `test(patients): cover reads from another owner`
 - Small and atomic: usually one source file and its test
 - Branch off `main` with a short kebab-case name (`feat/revocable-sessions`) and merge through a PR with green CI
-- **Propose the message and wait for Arturo's approval before committing.** Remind him once at the end of a session; if he says no, drop it
 
 ## Documentation
 
@@ -102,16 +84,6 @@ Target shape and templates: `docs/target-architecture.md` §2–§12.
 - When a change touches endpoints, the schema, auth or environment variables, update `docs/architecture.md`, `docs/openapi.yaml` and `docs/reference/` **in the same PR**
 - Decisions go in short ADRs in `docs/adr/NNNN-title.md`: Context · Decision · Alternatives · Consequences
 - `docs/continuar-aqui.md` is personal and gitignored: never reference it from published docs
-
-## Skills (`.claude/skills/`)
-
-| Command                                | What for                                                  |
-| -------------------------------------- | --------------------------------------------------------- |
-| `/sesion empezar` · `/sesion terminar` | Open and close a study session                            |
-| `/aprende-back <topic>`                | Understand a concept or a piece of this code in 5 minutes |
-| `/pista`                               | The next rung of the hint ladder                          |
-| `/revisa [file]`                       | Mentor code review: works, respects the layers, readable  |
-| `/error`                               | Understand an error and fix it himself                    |
 
 ## Commands
 
